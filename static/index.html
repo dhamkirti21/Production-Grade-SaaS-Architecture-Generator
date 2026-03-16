@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Production SaaS Architecture Generator</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .section-content {
+            min-height: 500px;
+        }
+    </style>
+
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+
+    <!-- CENTER INPUT SCREEN -->
+    <div id="inputScreen" class="flex items-center justify-center min-h-screen transition-all duration-500">
+
+        <div class="w-full max-w-2xl text-center space-y-6">
+
+            <h1 class="text-4xl font-semibold text-gray-800">
+                SaaS Architecture Generator
+            </h1>
+
+            <p class="text-gray-500">
+                Generate enterprise-level production system designs instantly.
+            </p>
+
+            <div class="bg-white shadow-xl rounded-2xl p-6 space-y-4">
+
+                <input id="titleInput" type="text" placeholder="Describe your SaaS idea..."
+                    class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+
+                <button onclick="generateDesign()"
+                    class="w-full bg-blue-600 hover:bg-blue-700 transition text-white py-3 rounded-xl font-medium">
+                    Generate Architecture
+                </button>
+
+                <div id="loading" class="hidden text-blue-600 font-medium">
+                    Generating enterprise architecture...
+                </div>
+
+                <div id="error" class="hidden text-red-600 font-medium"></div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- MAIN APP LAYOUT -->
+    <div id="appLayout" class="hidden h-screen flex">
+
+        <!-- LEFT NAVIGATION -->
+        <div class="w-72 bg-white border-r border-gray-200 p-6 overflow-y-auto">
+
+            <h2 class="text-lg font-semibold mb-6">Architecture Sections</h2>
+
+            <div class="space-y-3 text-sm">
+
+                <button onclick="scrollToSection('overview')" class="nav-btn">Overview</button>
+                <button onclick="scrollToSection('scale')" class="nav-btn">Scale</button>
+                <button onclick="scrollToSection('diagram')" class="nav-btn">Architecture Diagram</button>
+                <button onclick="scrollToSection('functional')" class="nav-btn">Functional</button>
+                <button onclick="scrollToSection('nonFunctional')" class="nav-btn">Non-Functional</button>
+                <button onclick="scrollToSection('securityLayers')" class="nav-btn">Security</button>
+                <button onclick="scrollToSection('databaseTables')" class="nav-btn">Database</button>
+                <button onclick="scrollToSection('scalingStrategy')" class="nav-btn">Scaling</button>
+                <button onclick="scrollToSection('disasterRecovery')" class="nav-btn">Disaster Recovery</button>
+                <button onclick="scrollToSection('observabilityStack')" class="nav-btn">Observability</button>
+                <button onclick="scrollToSection('tradeoffs')" class="nav-btn">Tradeoffs</button>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT CONTENT -->
+        <div class="flex-1 overflow-y-auto p-10 space-y-16 bg-gray-50">
+
+            <!-- Overview -->
+            <section id="overview" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Overview</h2>
+                <div id="overviewContent"></div>
+            </section>
+
+            <!-- Scale -->
+            <section id="scale" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Scale Estimation</h2>
+                <div id="scaleContent"></div>
+            </section>
+
+            <!-- Diagram -->
+            <section id="diagram" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Architecture Diagram</h2>
+                <div id="diagramContent" class="overflow-auto bg-gray-50 p-6 rounded-xl border"></div>
+            </section>
+
+            <!-- Functional -->
+            <section id="functional" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Functional Requirements</h2>
+                <ul id="functionalContent" class="list-disc pl-6 space-y-2"></ul>
+            </section>
+
+            <!-- Non Functional -->
+            <section id="nonFunctional" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Non-Functional Requirements</h2>
+                <ul id="nonFunctionalContent" class="list-disc pl-6 space-y-2"></ul>
+            </section>
+
+            <!-- Database -->
+            <section id="databaseTables" class="section-content space-y-6">
+                <h2 class="text-2xl font-semibold">Database Schema</h2>
+                <div id="databaseContent"></div>
+            </section>
+
+            <!-- Scaling -->
+            <section id="scalingStrategy" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Scaling Strategy</h2>
+                <ul id="scalingContent" class="list-disc pl-6 space-y-2"></ul>
+            </section>
+
+            <!-- Disaster Recovery -->
+            <section id="disasterRecovery" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Disaster Recovery</h2>
+                <ul id="drContent" class="list-disc pl-6 space-y-2"></ul>
+            </section>
+
+            <!-- Observability -->
+            <section id="observabilityStack" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Observability Stack</h2>
+                <ul id="obsContent" class="list-disc pl-6 space-y-2"></ul>
+            </section>
+
+            <!-- Tradeoffs -->
+            <section id="tradeoffs" class="section-content bg-white p-8 rounded-2xl shadow">
+                <h2 class="text-2xl font-semibold mb-4">Tradeoffs</h2>
+                <ul id="tradeoffsContent" class="list-disc pl-6 space-y-2"></ul>
+            </section>
+
+        </div>
+
+    </div>
+
+
+    <script>
+        mermaid.initialize({ startOnLoad: false });
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+        }
+
+        function renderList(id, items) {
+            const el = document.getElementById(id);
+            el.innerHTML = "";
+            if (!items) return;
+            items.forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = item;
+                el.appendChild(li);
+            });
+        }
+
+        async function generateDesign() {
+            const title = document.getElementById("titleInput").value;
+            const loading = document.getElementById("loading");
+            const errorDiv = document.getElementById("error");
+
+            if (!title.trim()) return;
+
+            loading.classList.remove("hidden");
+
+            try {
+
+                const response = await fetch("/generate-design", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ title })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail);
+
+                const design = data.design;
+
+                // Switch layout
+                document.getElementById("inputScreen").classList.add("hidden");
+                document.getElementById("appLayout").classList.remove("hidden");
+
+                // Fill data
+                document.getElementById("overviewContent").innerText = design.overview;
+
+                document.getElementById("scaleContent").innerHTML = `
+            <p><strong>DAU:</strong> ${design.scale_estimation.daily_active_users}</p>
+            <p><strong>QPS:</strong> ${design.scale_estimation.estimated_qps}</p>
+            <p><strong>Peak QPS:</strong> ${design.scale_estimation.peak_qps}</p>
+            <p><strong>Storage/Day:</strong> ${design.scale_estimation.storage_per_day_gb} GB</p>
+        `;
+
+                renderList("functionalContent", design.functional_requirements);
+                renderList("nonFunctionalContent", design.non_functional_requirements);
+                renderList("scalingContent", design.scaling_strategy);
+                renderList("drContent", design.disaster_recovery);
+                renderList("obsContent", design.observability_stack);
+                renderList("tradeoffsContent", design.tradeoffs);
+                const dbContainer = document.getElementById("databaseContent");
+                dbContainer.innerHTML = "";
+
+                if (design.database_design && design.database_design.length > 0) {
+                    design.database_design.forEach(table => {
+
+                        const wrapper = document.createElement("div");
+                        wrapper.className = "bg-white p-6 rounded-2xl shadow mb-6";
+
+                        let columnsHtml = table.columns.map(col =>
+                            `<li>${col.name} (${col.type}) ${col.constraints || ""}</li>`
+                        ).join("");
+
+                        wrapper.innerHTML = `
+            <h3 class="text-lg font-semibold mb-2">${table.table_name}</h3>
+
+            <p class="font-medium mt-2">Columns:</p>
+            <ul class="list-disc pl-6 mb-3">
+                ${columnsHtml}
+            </ul>
+
+            <p><strong>Indexes:</strong> ${table.indexes?.join(", ") || "None"}</p>
+            <p><strong>Relationships:</strong> ${table.relationships?.join(", ") || "None"}</p>
+        `;
+
+                        dbContainer.appendChild(wrapper);
+                    });
+                } else {
+                    dbContainer.innerHTML = "<p>No database schema generated.</p>";
+                }
+
+                const { svg } = await mermaid.render(
+                    "architectureDiagram",
+                    data.mermaid_diagram
+                );
+                document.getElementById("diagramContent").innerHTML = svg;
+
+            } catch (err) {
+                errorDiv.textContent = err.message;
+                errorDiv.classList.remove("hidden");
+            } finally {
+                loading.classList.add("hidden");
+            }
+        }
+    </script>
+
+    <style>
+        .nav-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: #f3f4f6;
+        }
+    </style>
+
+</body>
+
+</html>
